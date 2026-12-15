@@ -19,8 +19,7 @@ public class DeliveryRestTemplateProxy {
         this.restTemplate = restTemplate;
     }
 
-    public OrderResponse process(@RequestBody OrderRequest req,
-                                                @RequestHeader String requestId) {
+    public OrderResponse process(OrderRequest req, String requestId) {
         HttpHeaders headers = new HttpHeaders();
         headers.add("requestId", requestId);
         HttpEntity<OrderRequest> entity = new HttpEntity<>(req, headers);
