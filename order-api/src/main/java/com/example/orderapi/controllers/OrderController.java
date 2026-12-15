@@ -2,9 +2,7 @@ package com.example.orderapi.controllers;
 
 import com.example.orderapi.model.OrderRequest;
 import com.example.orderapi.model.OrderResponse;
-import com.example.orderapi.proxy.DeliveryProxy;
-import com.example.orderapi.proxy.DeliveryRestTemplateProxy;
-import com.example.orderapi.proxy.DeliveryWebClientProxy;
+import com.example.orderapi.proxy.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,13 +18,19 @@ public class OrderController {
     private final DeliveryProxy proxy;
     private final DeliveryRestTemplateProxy restProxy;
     private final DeliveryWebClientProxy webClientProxy;
+    private final DeliveryRestClientProxy restClientProxy;
+    private final DeliveryHttpService httpServiceProxy;
 
     public OrderController(DeliveryProxy proxy,
                            DeliveryRestTemplateProxy restProxy,
-                           DeliveryWebClientProxy webClientProxy) {
+                           DeliveryWebClientProxy webClientProxy,
+                           DeliveryRestClientProxy restClientProxy,
+                           DeliveryHttpService httpServiceProxy) {
         this.proxy = proxy;
         this.restProxy = restProxy;
         this.webClientProxy = webClientProxy;
+        this.restClientProxy = restClientProxy;
+        this.httpServiceProxy = httpServiceProxy;
     }
 
     @PostMapping("/orders/delivery-quote")
@@ -53,6 +57,28 @@ public class OrderController {
     public ResponseEntity<Mono<OrderResponse>> processWeb(@RequestBody OrderRequest req) {
         String requestId = String.valueOf(UUID.randomUUID());
         Mono<OrderResponse> res = webClientProxy.process(req, requestId);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .header("requestId", requestId)
+                .body(res);
+    }
+
+    @PostMapping("/orders/delivery-quote/rest-client")
+    public ResponseEntity<OrderResponse> processRestClient(@RequestBody OrderRequest req) {
+        String requestId = String.valueOf(UUID.randomUUID());
+        OrderResponse res = restClientProxy.process(req, requestId);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .header("requestId", requestId)
+                .body(res);
+    }
+
+    @PostMapping("/orders/delivery-quote/http-service")
+    public ResponseEntity<OrderResponse> processHttpService(@RequestBody OrderRequest req) {
+
+
+        String requestId = String.valueOf(UUID.randomUUID());
+        OrderResponse res = httpServiceProxy.process(req, requestId);
 
         return ResponseEntity.status(HttpStatus.OK)
                 .header("requestId", requestId)
